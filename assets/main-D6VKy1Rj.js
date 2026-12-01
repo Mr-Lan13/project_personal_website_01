@@ -4896,7 +4896,7 @@ function Hero() {
       h(
         'h1',
         { className: 'hero-title' },
-        h('span', { className: 'hero-title-solid' }, 'Lan'),
+        h('span', { className: 'hero-title-solid' }, 'Lante'),
         h('span', { className: 'hero-title-outline' }, 'DESIGNXAI'),
       ),
       h(
