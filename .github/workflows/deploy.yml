@@ -59,16 +59,15 @@ jobs:
         run: |
           set -euo pipefail
           output_dir="$RUNNER_TEMP/website-output"
-          mkdir -p "$output_dir"
+          git fetch origin site-build:refs/remotes/origin/site-build
+          git worktree add --detach "$output_dir" origin/site-build
+          git -C "$output_dir" rm -r --quiet .
           cp -a dist/. "$output_dir/"
-          git -C "$output_dir" init -q
           git -C "$output_dir" config user.name 'github-actions[bot]'
           git -C "$output_dir" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git -C "$output_dir" add .
+          git -C "$output_dir" add -A
           git -C "$output_dir" commit -qm "Build $GITHUB_SHA"
-          release_commit=$(git -C "$output_dir" rev-parse HEAD)
-          git fetch "$output_dir" "$release_commit"
-          git push --force origin FETCH_HEAD:refs/heads/site-build
+          git -C "$output_dir" push origin HEAD:refs/heads/site-build
       - name: Verify public deployment
         run: |
           set -euo pipefail

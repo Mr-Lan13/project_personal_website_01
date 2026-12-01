@@ -6,7 +6,7 @@
 
 服务器的 SSH 强制腾讯云扫码验证，不能供 GitHub Actions 无人值守登录。保留这道保护，不在 GitHub 保存服务器私钥，也不调整 SSH 验证策略。
 
-1. 每次推送到 `master`，GitHub Actions 安装锁定依赖、构建四个页面，并把纯静态产物发布到仓库的 `site-build` 分支。拉取请求只构建，不上线。
+1. 每次推送到 `master`，GitHub Actions 安装锁定依赖、构建四个页面，并把纯静态产物提交到仓库的 `site-build` 分支。该分支保留提交历史，后续服务器只需增量拉取。拉取请求只构建，不上线。
 2. 服务器的 systemd 定时器约每分钟检查一次 `site-build`。发现新版本后，用现有的服务器到 GitHub 的读取通道拉取静态文件，放入 `releases/<源码提交哈希>`。
 3. 服务器原子切换 `dist` 符号链接。首次自动发布前的实体 `dist` 保存在 `dist-before-auto-deploy`。
 4. GitHub Actions 访问 `https://medusha.cn/deploy-version.json`，核对线上提交哈希。只有核对成功，发布任务才显示成功。
