@@ -2,9 +2,9 @@
 Description=Check for a new medusha.cn website release
 
 [Timer]
-OnBootSec=1min
-OnUnitActiveSec=1min
+OnCalendar=*-*-* *:*:00
 AccuracySec=5s
+Persistent=true
 Unit=medusha-deploy.service
 
 [Install]
