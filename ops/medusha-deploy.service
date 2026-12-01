@@ -1,0 +1,12 @@
+[Unit]
+Description=Pull the latest built medusha.cn website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+ExecStart=/usr/local/bin/medusha-deploy-pull
+NoNewPrivileges=true
+ProtectSystem=full

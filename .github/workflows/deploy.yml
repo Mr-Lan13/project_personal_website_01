@@ -1,13 +1,10 @@
-name: Build and deploy website
+name: Build and publish website
 
 on:
   pull_request:
   push:
     branches: [master]
   workflow_dispatch:
-
-permissions:
-  contents: read
 
 concurrency:
   group: website-production
@@ -16,6 +13,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -41,47 +40,39 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
-  deploy:
+  publish:
     if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     environment:
       name: production
       url: https://medusha.cn
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: website-dist
           path: dist/
-      - name: Configure SSH
-        env:
-          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
-          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
-        run: |
-          set -eu
-          test -n "$DEPLOY_SSH_KEY"
-          test -n "$DEPLOY_KNOWN_HOSTS"
-          mkdir -p ~/.ssh
-          chmod 700 ~/.ssh
-          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/website_deploy
-          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          chmod 600 ~/.ssh/website_deploy ~/.ssh/known_hosts
-      - name: Upload release and switch live directory
-        env:
-          DEPLOY_HOST: 82.156.10.52
-          DEPLOY_USER: website-deploy
-          DEPLOY_ROOT: /home/ubuntu/project_personal_website_01
+      - name: Publish static release branch
         run: |
           set -euo pipefail
-          SSH=(ssh -i ~/.ssh/website_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes)
-          RELEASE="$DEPLOY_ROOT/releases/$GITHUB_SHA"
-          "${SSH[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "mkdir -p '$RELEASE'"
-          tar -C dist -cf - . | "${SSH[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "tar -C '$RELEASE' -xf -"
-          "${SSH[@]}" "$DEPLOY_USER@$DEPLOY_HOST" "test -s '$RELEASE/index.html' && if [ -d '$DEPLOY_ROOT/dist' ] && [ ! -L '$DEPLOY_ROOT/dist' ]; then mv '$DEPLOY_ROOT/dist' '$DEPLOY_ROOT/dist-before-auto-deploy'; fi && ln -sfn '$RELEASE' '$DEPLOY_ROOT/dist-next' && mv -Tf '$DEPLOY_ROOT/dist-next' '$DEPLOY_ROOT/dist'"
+          output_dir="$RUNNER_TEMP/website-output"
+          mkdir -p "$output_dir"
+          cp -a dist/. "$output_dir/"
+          git -C "$output_dir" init -q
+          git -C "$output_dir" config user.name 'github-actions[bot]'
+          git -C "$output_dir" config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git -C "$output_dir" add .
+          git -C "$output_dir" commit -qm "Build $GITHUB_SHA"
+          release_commit=$(git -C "$output_dir" rev-parse HEAD)
+          git fetch "$output_dir" "$release_commit"
+          git push --force origin FETCH_HEAD:refs/heads/site-build
       - name: Verify public deployment
         run: |
           set -euo pipefail
-          for attempt in {1..12}; do
+          for attempt in {1..36}; do
             live_commit=$(curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "https://medusha.cn/deploy-version.json?check=$GITHUB_SHA" | sed -n 's/.*"commit":"\([^"]*\)".*/\1/p' || true)
             if [ "$live_commit" = "$GITHUB_SHA" ]; then exit 0; fi
             sleep 5
