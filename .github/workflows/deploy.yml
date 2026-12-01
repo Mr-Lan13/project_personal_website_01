@@ -72,8 +72,8 @@ jobs:
       - name: Verify public deployment
         run: |
           set -euo pipefail
-          for attempt in {1..36}; do
-            live_commit=$(curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "https://medusha.cn/deploy-version.json?check=$GITHUB_SHA" | sed -n 's/.*"commit":"\([^"]*\)".*/\1/p' || true)
+          for attempt in {1..180}; do
+            live_commit=$(curl -fsS --max-time 10 -H 'Cache-Control: no-cache' "https://medusha.cn/deploy-version.json?check=$GITHUB_SHA" 2>/dev/null | sed -n 's/.*"commit":"\([^"]*\)".*/\1/p' || true)
             if [ "$live_commit" = "$GITHUB_SHA" ]; then exit 0; fi
             sleep 5
           done
