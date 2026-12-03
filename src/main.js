@@ -102,7 +102,7 @@ function Nav() {
       h('a', { href: '#contact' }, '联系'),
       h('a', { className: 'creative-lab-link', href: './creative-lab.html' }, '创意实验室'),
     ),
-    h('a', { className: 'contact-button', href: 'mailto:lan.design@email.com' }, Icon(Mail), '联系我'),
+    h('a', { className: 'contact-button', href: 'mailto:lancelot13wdyx@163.com' }, Icon(Mail), '联系我'),
   );
 }
 
