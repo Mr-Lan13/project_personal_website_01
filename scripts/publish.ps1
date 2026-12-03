@@ -16,6 +16,8 @@ New-Item -ItemType Directory -Force -Path $reports | Out-Null
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $logPath = Join-Path $reports "$stamp.log"
 $reportPath = Join-Path $reports "$stamp.json"
+$installLogPath = Join-Path $reports "$stamp-npm-ci.log"
+$buildLogPath = Join-Path $reports "$stamp-build.log"
 $report = [ordered]@{
   started_at = (Get-Date).ToString('o')
   status = 'running'
@@ -29,6 +31,8 @@ $report = [ordered]@{
   home_status = $null
   error = $null
   log = $logPath
+  install_log = $installLogPath
+  build_log = $buildLogPath
 }
 
 function Invoke-Git {
@@ -65,9 +69,9 @@ try {
   }
 
   Write-Host '2/5 安装锁定依赖并构建...'
-  & npm ci --no-audit --no-fund
+  & npm ci --no-audit --no-fund 2>&1 | Tee-Object -FilePath $installLogPath
   if ($LASTEXITCODE -ne 0) { throw 'npm ci 失败。' }
-  & npm run build
+  & npm run build 2>&1 | Tee-Object -FilePath $buildLogPath
   if ($LASTEXITCODE -ne 0) { throw 'npm run build 失败。' }
   foreach ($page in @('index.html', 'creative-lab.html', 'creative-work.html', 'resume.html')) {
     $file = Join-Path $repo "dist/$page"
