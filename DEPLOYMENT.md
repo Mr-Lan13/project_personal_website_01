@@ -22,16 +22,23 @@ npm ci
 npm run dev
 ```
 
-完成修改后先运行 `npm run build`。再提交并推送到 `master`；如需先审查，可推送功能分支并创建拉取请求，通过检查后合并。
+完成修改后，用一条命令运行本地检查、提交、推送、等待 GitHub Actions、核对线上版本和首页。只会暂存 `-Paths` 指定的文件，不会自动把其他文件提交进去：
 
 ```powershell
-npm run build
-git add .
-git commit -m "说明这次修改"
-git push origin master
+.\scripts\publish.ps1 -Message "说明这次修改" -Paths src/main.js,src/project-data.js
 ```
 
-在 GitHub 仓库 **Actions** 中查看 `Build and publish website`。`build` 失败表示源码或依赖未通过构建；`publish` 失败表示发布分支更新或线上版本核对失败。推送成功不等于已经上线。
+只想预先检查，不提交也不上线：
+
+```powershell
+.\scripts\publish.ps1 -CheckOnly
+```
+
+脚本默认临时绕过本机 Git 的代理设置，因为这台电脑曾出现代理地址未监听而使 Git 无法连接的情况；它不会更改系统配置。如果直连不可用而代理已恢复，可加 `-UseConfiguredProxy`。运行日志和 JSON 报告保存在 `work/deploy-reports/`，不会提交到仓库。
+
+脚本会在远端 `master` 与本地不一致、分支不是 `master`、没有指定待提交文件、构建失败或线上版本未更新时停止。它不会自动合并远端改动，也不会悄悄提交未指定的文件。推送后若网络核验失败，提交可能已经到 GitHub；先查看报告中的提交号和 Actions 链接，再决定是否重试，避免重复提交。
+
+在 GitHub 仓库 **Actions** 中也能查看 `Build and publish website`。`build` 失败表示源码或依赖未通过构建；`publish` 失败表示发布分支更新或线上版本核对失败。推送成功不等于已经上线。
 
 ## 服务器检查与回退
 
