@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>相机外置素材记忆器｜产品效果与实现方案</title><style>
+* { box-sizing: border-box; }
+:root { --ink:#1d2723; --muted:#52615a; --line:#cfd9d2; --green:#2e5c48; --paper:#f7f7f2; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:var(--paper); color:var(--ink); font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif; font-size:16px; line-height:1.86; }
+.page { width:min(100% - 48px, 880px); margin:42px auto 72px; padding:54px 72px 72px; background:#fff; box-shadow:0 12px 48px rgba(35,52,43,.08); }
+.masthead { display:flex; justify-content:space-between; gap:20px; padding-bottom:15px; border-bottom:2px solid var(--green); color:var(--green); font-size:12px; font-weight:700; letter-spacing:.12em; }
+h1 { margin:44px 0 16px; font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:42px; line-height:1.2; font-weight:700; letter-spacing:.04em; }
+h1 + p { margin:0 0 46px; color:var(--muted); font-size:14px; line-height:1.8; }
+h2 { margin:50px 0 21px; padding-top:20px; border-top:1px solid var(--line); font-family:"Noto Serif SC","Songti SC","SimSun",serif; font-size:24px; line-height:1.45; letter-spacing:.01em; }
+h1 + h2 { margin-top:20px; padding-top:0; border-top:0; color:var(--green); }
+p { margin:0 0 18px; }
+strong { color:#193f30; font-weight:700; }
+ol, ul { padding-left:1.5em; margin:4px 0 24px; }
+li { margin:0 0 11px; padding-left:4px; }
+li::marker { color:var(--green); font-weight:700; }
+code { padding:2px 5px; border-radius:3px; background:#eef3ed; color:#214b3b; font-family:Consolas,monospace; font-size:.88em; }
+a { color:#205b44; text-decoration-thickness:1px; text-underline-offset:3px; overflow-wrap:anywhere; }
+a:hover { color:#103b2b; }
+main > h2:first-of-type + p { font-size:17px; }
+.footer { margin-top:60px; padding-top:18px; border-top:2px solid var(--green); display:flex; justify-content:space-between; gap:20px; color:var(--muted); font-size:12px; }
+@media (max-width:720px) { .page { width:100%; margin:0; padding:28px 22px 48px; box-shadow:none; } h1 { font-size:32px; margin-top:34px; } h2 { font-size:21px; margin-top:38px; } body { font-size:15px; } }
+@media print { @page { size:A4; margin:15mm 18mm; } body { background:#fff; font-size:10.5pt; } .page { width:auto; margin:0; padding:0; box-shadow:none; } h1 { font-size:27pt; } h2 { font-size:16pt; break-after:avoid; } p, li { orphans:3; widows:3; } a { color:inherit; text-decoration:none; } .footer { break-inside:avoid; } }
+</style></head>
+<body><div class="page"><div class="masthead"><span>产品效果与实现方案</span><span>2026.12.03</span></div>
+<main><h1>相机外置素材记忆器：产品效果与实现方案</h1>
+<h2>结论</h2>
+<p>这款产品最终要交付的，不是一段录音，也不只是一个 AI 报告，而是<strong>一套不用逐条打开编号视频，就能先看懂当天拍了什么、哪些素材属于一组、哪条值得先看的素材库</strong>。相机保存画面；外设让拍摄者在停录后按键说一句现场备注；软件把原片、代理和备注对应起来，按日期、拍摄组和主题整理，并生成能点回原片的清单。</p>
+<p>第一版最该验证的效果是：导入一张拍过多条视频的卡后，用户能直接从整理页找到目标素材；有现场备注的片段能准确找到对应原片，分错组或绑错备注时可以改。<strong>以下是计划达到的效果，尚未完成真机测试。</strong></p>
+<h2>最终效果：还没打开视频，先看懂素材</h2>
+<p>拍摄者把卡插进电脑，面对的不应再是一长串长得差不多的文件名。他应该先看到：今天拍了几组内容，分别在什么时间、什么地点，哪几条是在一起拍的；每组大概是什么主题；哪些片段有自己在现场说过的提醒。<strong>还没逐条点开视频，就能决定先看哪一组、哪一条。</strong></p>
+<p>硬件在现场只做一件很重要的事：让拍摄者在某条视频结束后，按相机旁的键，立刻说出“刚才那条有什么特别”。例如拍咖啡时一只鸟飞进画面，他停录后说“鸟落在杯上了，这条晚上留着剪”。这句话单独录下，不混进相机原声。软件再把这句话放到正确的视频旁边，用它帮助分类、搜索和生成当天的拍摄记录。</p>
+<p>这是一个<strong>素材整理产品</strong>。外设是现场输入方式，软件是用户每天真正拿来找素材的地方。地点路线、热力图、手机反馈和自动评片可以扩展，但第一优先级是“素材已经分好组，备注能找到原片”。</p>
+<h2>一天拍摄结束后，用户会看到什么</h2>
+<p>下面是<strong>设想的界面效果示例</strong>，用来说明产品应如何工作，不是已经处理过的真实素材。</p>
+<p>假设一天拍了 18 条视频，相机卡里只有 <code>C0001.MP4</code> 到 <code>C0018.MP4</code> 一类编号。电脑导入后，软件先给出一张当天的概览：</p>
+<ul>
+<li>**上午｜咖啡馆｜7 条。**主题可能是“咖啡制作”和“桌面空镜”。其中一条有现场备注：“鸟落在杯上，这条留着剪”。这条会显眼，但不会因此被 AI 擅自判定为成片。</li>
+<li>**中午｜附近街道｜6 条。**拍摄时间连续、位置接近，画面里多为街景和行人；软件先归为一组。如果没有位置数据，只写“中午拍摄的一组”，不编造街道名。</li>
+<li>**傍晚｜室内采访｜5 条。**画面和收音提示这几条属于同一场采访；还可以继续分出“正式回答”“补拍空镜”等子类，但不确定时交给用户确认。</li>
+</ul>
+<p>软件应同时提供三种看法：<strong>按日期</strong>看今天、昨天各拍了什么；<strong>按拍摄组</strong>看某一段连续拍摄中有哪些片段；<strong>按主题</strong>把不同时段但内容相近的素材放到一起。日期来自文件时间，拍摄组依靠连续时间与可用地点形成候选，主题则依靠画面、收音和备注理解。三种分组都能由用户调整，不会因为 AI 分错一次就找不到原片。</p>
+<p>概览下方是一张张<strong>素材卡片</strong>。每张卡片至少显示缩略图、原文件名、拍摄时间、时长、所在拍摄组、推测主题、现场备注及“匹配已核对／待确认”。用户点开前已经有足够信息筛选；点开时可播放代理预览或原片。搜索“鸟”“咖啡”“采访”，能从备注和画面摘要找到相关条目。没有把握的画面判断应显示为“可能是……”，并让用户看到对应的预览画面；备注由拍摄者亲口说出，应与 AI 猜测明确区分。</p>
+<p>同一条素材可以同时属于“上午咖啡馆”“鸟的意外镜头”“可剪的转场”几个集合，不必为了分类把原文件移动到多个文件夹。用户改了标题、组别或备注归属，软件的展示立即更新；相机原文件名保持原样。</p>
+<p><strong>每日拍摄清单</strong>是另一种输出：按拍摄顺序列出每组拍了什么、有多少条、哪些有口述提醒、哪些素材需要人工核对，以及原片所在位置。它可以在软件里看，也可以导出给自己或剪辑师。它不是一篇空泛的 AI 总结，而是一份能点回具体素材的工作文档。</p>
+<h2>项目范围与当前进度</h2>
+<p>**2026 年 12 月 3 日｜项目资料整理稿。**目标用户是使用 Sony FX3／FX6 的海外独立创作者和小团队。手头有 FX3 可供后续验证；目前没有购买或组装样机，也没有完成相机联调。报告后半部分说明拟采用的软硬件方案、已确认资料及仍需验证的环节。</p>
+<h2>拍摄现场到电脑，信息怎样流动</h2>
+<ol>
+<li>**相机记录画面。**FX3 照常把原片存到 SD 或 CFexpress Type A 卡。若拍摄设置允许，相机还可同时录低码率代理。原片继续用于后期剪辑，不要求全部上传云端。</li>
+<li>**外设记录人的记忆。**拍完一条，有话要说才按键。外设留下独立录音、时间和按键事件；离线时先存在本地。可选的定位信息用于地点和行程整理，但首版不依赖它。</li>
+<li>**拍摄途中可先整理一部分。**如果相机已把代理传到接收端、外设备注也到了，软件可以先生成预览、转写和初步分类，手机展示结果。若现场没网、代理没到，只显示已收到的备注和状态；分析等收到视频后再补齐。</li>
+<li>**回家拷卡，补上原片。**电脑软件识别拷入的相机目录，给每条原片建立记录，并与白天收到的代理和备注对照。没有现场传输也没关系，可以在原片导入后开始分析，只是现场不会提前出现完整预览。</li>
+<li>**用户核对少量例外。**如果一段备注可能指向两条视频，软件列出理由和候选，让用户选择；晚说的备注也可改绑到前一条。核对结果进入之后的搜索和报告。</li>
+</ol>
+<h2>软件具体做什么，以及凭什么做到</h2>
+<p>**先识别事实。**导入后读取文件的真实拍摄时间、时长、格式、卡内路径及能取得的相机元数据；给每条原片一个内部标识。不同卡可能都有 <code>C0007.MP4</code>，因此单看文件名不能确定是同一条。相机、电脑和外设的时钟可能有偏差，软件要保留原始时间与校准信息。</p>
+<p>**再形成拍摄组。**先按日期和时间顺序排；连续拍摄、间隔短、地点接近的片段作为同一场拍摄的候选。地点必须来自真实定位数据或用户输入。只根据时间能得到“可能属于同一组”，不能推断确切地点或主题。</p>
+<p>**然后理解内容。**有代理时，用代理抽取少量代表画面并分析可听见的内容；没有代理时，等原片导入再分析。语音备注先转写成文字；备注中的“鸟落在杯上”“这是新主题”比画面识别更能解释拍摄者的意图。软件把画面、声音、备注与拍摄顺序放在一起，提出主题和标签；同时保留“依据是什么”和“是否待确认”。</p>
+<p>**最后做可改的整理。**软件把日、场次、主题和片段组织成可浏览的素材库，而不是直接替用户改相机文件名。用户可批量改组、加标签、改标题、把备注移到较早素材，并撤销修改。AI 对好坏的判断可以作为后续建议，不能代替创作者的选择。</p>
+<p>一个清楚的电脑存储结构可以是：<code>项目/原片/</code> 保留卡内目录，<code>项目/代理/</code> 放低码率文件，<code>项目/备注/</code> 放独立录音，另有一份索引记录三者的关系和整理结果。相机卡先不删；电脑只保留一份原片，避免为“整理过的版本”再占一倍空间。每日清单是从索引生成的，改错后可以重新生成。</p>
+<h2>外设承担什么，准备怎样做</h2>
+<p>**外设的核心效果：**一个盲按得到的备注入口。拍摄者不必打开手机；麦克风只收备注，LED 或其他简单反馈告诉他“开始录／已保存”；网络不好也先留住这句话。时间、位置、相机状态是帮助软件准确对应素材的辅助信息。外设不承担原片或代理视频的存储和上传。</p>
+<p>**最低成本概念验证的组合：**借用已有 FX3、电脑、相机卡和能传数据的 USB-C 线；准备一块有麦克风、卡槽和 USB 的开发板，先用板载键验证，再接便于盲按的外置键。DFR1154 是候选板，官方标价约 <strong>135 元</strong>；大按钮参考价约 <strong>10 元</strong>，8GB microSD 例价 <strong>64 元</strong>，读卡器例价 <strong>8 元</strong>。四项约 <strong>217 元</strong>，还没算线材、焊锡丝、场地和交通。若 microSD 可借用则减少 64 元。<strong>目前只是采购方案，没有下单。</strong><a href="https://www.dfrobot.com.cn/goods-4041.html">DFR1154 商品</a> · <a href="https://wiki.dfrobot.com.cn/SKU_DFR1154_ESP32_S3_AI_CAM">板载规格</a> · <a href="https://wiki.dfrobot.com.cn/SKU_DFR1154_Application_Example">录音示例</a></p>
+<p>**组装条件：**第一轮相机与电脑的 USB、FTP 测试不需要焊接。外置按钮可能需接线、焊台、万用表和焊锡丝；优先借电子工作台，不为一次试验买整套工具。上海 XinFab 网页列焊台、50 元日票及 60 元／小时协助，但页面信息较旧，须确认现价和开放；公共创业实训基地有电子试制平台，准入条件也要核实。按旧日票价，四项零件加一次场地是 <strong>267 元</strong>，再加一小时协助为 <strong>327 元</strong>，还未算其他耗材，超过 300 元试验上限。<a href="https://www.xinfab.com/equipment.html">XinFab 设备页</a> · <a href="https://rsj.sh.gov.cn/t2025jnzlpx_17865/20250616/t0035_1433168.html">上海公共创业实训基地</a></p>
+<p><strong>将来的相机安装版</strong>还需要电池、供电管理、外壳、固定方式、防风、可选 GNSS 和能可靠识别相机状态的主控。DFR1154 上虽有 USB-C，但它不能直接当作运行索尼桌面 SDK 的相机主机；真正脱离电脑的硬件架构仍未确定。<a href="https://support.d-imaging.sony.co.jp/app/sdk/en/">索尼 SDK 平台说明</a></p>
+<h2>与 FX3、FX6 怎么接，以及目前知道到哪一步</h2>
+<p>FX3 上与方案有关的接口是：<strong>1 个 USB Type-C、1 个 Multi/Micro USB、1 个全尺寸 HDMI Type-A、2 个兼容 SD／CFexpress Type A 的卡槽</strong>；另有 3.5 毫米麦克风和耳机接口。索尼说明两个 USB 口不能同时进行 USB 通信。<a href="https://www.sony.com/electronics/support/camcorders-and-video-cameras-interchangeable-lens-camcorders/ilme-fx3/specifications">FX3 规格</a> · <a href="https://helpguide.sony.net/ilc/2210/v1/en/contents/TP1000886850.html">接口限制</a></p>
+<p>桌面验证时，FX3 <strong>USB-C 经数据线接 Windows 电脑</strong>，尝试读取“人在机身上按 REC 后的状态”；FX3 <strong>经 Wi-Fi 把代理传到 FTP 接收端</strong>；备注板的 <strong>USB-C 单独接电脑</strong>；晚上用与相机卡型匹配的读卡器拷原片。USB 连接、代理传输、备注接收分别测试，再看能否一起工作。相机自带代理录制、自动 FTP 和网络恢复后传输，有索尼手册依据；实际延迟与并行情况没有测。<a href="https://helpguide.sony.net/ilc/2210/v1/en/contents/TP1000884035.html">FX3 远程连接</a> · <a href="https://helpguide.sony.net/ilc/2210/v1/en/print.pdf#page=264">代理录制</a> · <a href="https://helpguide.sony.net/di/ftp_2210/v1/en/contents/auto_transfer.html">自动 FTP</a></p>
+<p>索尼 Camera Remote SDK 将 FX3（固件 2.00 起）和 FX6（固件 3.00 起）列为支持机型，<strong>但公开总览没有证明 SDK 一定会报告机身手动 REC 的状态或刚生成的文件名</strong>。FX3 的 HDMI REC 信息是备用研究路径，普通 HDMI 采集卡不能直接算录制状态接收器。FX6 有不同的 USB、HDMI、SDI 和时间码接口；目前没有 FX6 真机，兼容性不能从 FX3 推出。<a href="https://support.d-imaging.sony.co.jp/app/sdk/en/">索尼 SDK</a> · <a href="https://helpguide.sony.net/ilc/2210/v1/en/contents/TP1000885432.html">FX3 HDMI 设置</a> · <a href="https://pro.sony/support/res/manuals/5024/c3bfbc891ee0f149e46d142754fd6aa7/50244581M.pdf#page=7">FX6 手册</a></p>
+<h2>哪些是事实，哪些仍是目标</h2>
+<p>**资料确认：**FX3 有上述接口、代理录制和 FTP 传输能力；DFR1154 有板载麦克风与卡槽；索尼生态本来就有片段标记、部分音频备忘与清单功能。产品的差别不能表述成“索尼没有这些功能”，而在于按键口述是否更顺手、现场想法能否直接进入个人素材库。<a href="https://helpguide.sony.net/promobile/c3p_app/v2/en/contents/features.html">索尼音频备忘</a> · <a href="https://helpguide.sony.net/di-app/cpv3/v1/en/contents/0605_export_clip_list.html">索尼清单导出</a></p>
+<p>**理论可行、尚未验证：**软件按天、场次、地点和主题整理素材；AI 根据代理、原片和备注给出摘要；外设把备注对应到正确视频；手机在现场显示分析；未来做独立定位和完整装机。每项都要拿真实素材验证准确率与使用价值。</p>
+<p>**实际测试通过：目前没有。**已知手头有 FX3，但尚未完成本项目的相机连接、代理传输、按键录音和自动整理实测。本文中的界面与工作流是明确的产品目标，不是已完成的功能展示。</p>
+<h2>下一次动手要验证的结果</h2>
+<p>先不采购。用 FX3 拍三条内容不同的真实短片，记录相机固件、卡型与电脑系统。分别测试：机身手动开始／停止录制时电脑能否正确知道；代理多久到达、断网后怎样；三句真实备注能否找对三段原片，其中一句故意晚说并改绑。软件先交出一个能按日和拍摄组查看、能搜索备注、能点回原片的清单。原片文件名和内容必须保持不变。</p>
+<p><strong>判断项目是否向前走，不靠概念页是否好看，而看用户能否在一堆编号文件中，没逐条打开就找出自己要剪的那几条。</strong></p>
+</main><div class="footer"><span>FX3 优先验证 · FX6 后续兼容</span><span>资料与方案阶段 / 尚未真机联调</span></div></div></body></html>
